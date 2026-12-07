@@ -1,0 +1,77 @@
+- name: OSPF
+  hosts: all
+  become: yes
+  vars_files:
+    - defaults/main.yml
+  tasks:
+    - name: install base tools
+      apt:
+        name:
+          - vim
+          - traceroute
+          - tcpdump
+          - net-tools
+        state: present
+        update_cache: true
+
+    - name: disable ufw service
+      service:
+        name: ufw
+        state: stopped
+        enabled: false
+
+    - name: add gpg frrouting.org
+      apt_key:
+        url: "https://frrouting.org"
+        state: present
+
+    - name: add frr repo
+      apt_repository:
+        repo: 'deb https://frrouting.org {{ ansible_distribution_release }} frr-stable'
+        state: present
+
+    - name: install FRR packages
+      apt:
+        name:
+          - frr
+          - frr-pythontools
+        state: present
+        update_cache: true
+
+    - name: set up forward packages across routers
+      sysctl:
+        name: net.ipv4.conf.all.forwarding
+        value: '1'
+        state: present
+
+    - name: set up asynchronous routing
+      sysctl:
+        name: net.ipv4.conf.all.rp_filter
+        value: '0'
+        state: present
+
+    - name: base set up OSPF daemons
+      template:
+        src: daemons
+        dest: /etc/frr/daemons
+        owner: frr
+        group: frr
+        mode: 0640
+
+    - name: set up OSPF
+      template:
+        src: frr.conf.j2
+        dest: /etc/frr/frr.conf
+        owner: frr
+        group: frr
+        mode: 0640
+      tags:
+        - setup_ospf
+
+    - name: restart FRR
+      service:
+        name: frr
+        state: restarted
+        enabled: true
+      tags:
+        - setup_ospf
