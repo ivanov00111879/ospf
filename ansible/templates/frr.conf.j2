@@ -1,17 +1,17 @@
 frr version 8.1
 frr defaults traditional
-hostname {{ ansible_hostname }}
+hostname {{ ansible_facts["hostname"] }}
 log syslog informational
 no ipv6 forwarding
 service integrated-vtysh-config
 !
-interface enp0s8
+interface eth1
  description {{ enp0s8_desc }}
  ip address {{ enp0s8_ip }}
  ip ospf mtu-ignore
-{% if ansible_hostname == 'router1' %}
+{% if ansible_facts["hostname"] == 'router1' %}
  ip ospf cost 1000
-{% elif ansible_hostname == 'router2' and symmetric_routing == true %}
+{% elif ansible_facts["hostname"] == 'router2' and symmetric_routing == true %}
  ip ospf cost 1000
 {% else %}
  !ip ospf cost 450
@@ -19,7 +19,7 @@ interface enp0s8
  ip ospf hello-interval 10
  ip ospf dead-interval 30
 !
-interface enp0s9
+interface eth2
  description {{ enp0s9_desc }}
  ip address {{ enp0s9_ip }}
  ip ospf mtu-ignore
@@ -27,7 +27,7 @@ interface enp0s9
  ip ospf hello-interval 10
  ip ospf dead-interval 30
 !
-interface enp0s10
+interface eth3
  description {{ enp0s10_desc }}
  ip address {{ enp0s10_ip }}
  ip ospf mtu-ignore
@@ -45,4 +45,3 @@ router ospf
  default-information originate always
 !
 log file /var/log/frr/frr.log
-

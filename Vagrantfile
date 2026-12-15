@@ -33,6 +33,7 @@ MACHINES = {
 
 Vagrant.configure("2") do |config|
   MACHINES.each do |boxname, boxconfig|
+    config.vm.boot_timeout = 600
     config.vm.define boxname do |box|
       box.vm.box = boxconfig[:box_name]
       box.vm.host_name = boxconfig[:vm_name]
@@ -47,7 +48,7 @@ Vagrant.configure("2") do |config|
       end
 
       boxconfig[:net].each do |ipconf|
-        box.vm.network "private_network", ipconf
+        box.vm.network "private_network", **ipconf
       end
     end
   end

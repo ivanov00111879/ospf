@@ -16,6 +16,9 @@
           - traceroute
           - tcpdump
           - net-tools
+          - ca-certificates
+          - curl
+          - python3-debian
         state: present
         update_cache: true
 
@@ -48,10 +51,11 @@
         name: frrouting
         types: deb
         uris: "{{ frr_repo_url }}"
-        suites: "{{ ansible_distribution_release }}"
+        suites: '{{ ansible_facts["distribution_release"] }}'
         components:
           - frr-stable
         signed_by: /etc/apt/keyrings/frrouting.asc
+        install_python_debian: true
         state: present
 
     - name: install FRR packages
