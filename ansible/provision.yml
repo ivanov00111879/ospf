@@ -3,6 +3,11 @@
   become: yes
   vars_files:
     - defaults/main.yml
+  vars:
+    frr_scheme: https
+    frr_host: deb.frrouting.org
+    frr_path: frr
+    frr_repo_url: "{{ frr_scheme }}://{{ frr_host }}/{{ frr_path }}"
   tasks:
     - name: install base tools
       apt:
