@@ -26,18 +26,6 @@
   - `eth3`: `192.168.30.1/24` (`net3`)
   - management: `192.168.50.12/24`
 
-Решение: 
-Клонируем репозиторий: 
-git clone https://github.com/ivanov00111879/ospf
-
-В систему импортирован box ubuntu-26:
-ubuntu@HOST:~/ospf$ vagrant box list
-ubuntu-26   (virtualbox, 0, (amd64))
-
-Запускаем стенд:
-cd ospf/
-vagrant up
-
 ## Особенности реализации
 - Вместо устаревшего пакета Quagga используется FRRouting (`zebra=yes`, `ospfd=yes`).
 - Включена маршрутизация транзитных пакетов (`net.ipv4.conf.all.forwarding=1`) и отключена строгая фильтрация обратного пути (`net.ipv4.conf.all.rp_filter=0`), чтобы ядро не отбрасывало пакеты при асимметричном маршруте.
