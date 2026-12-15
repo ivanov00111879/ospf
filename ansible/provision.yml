@@ -20,14 +20,22 @@
         state: stopped
         enabled: false
 
-    - name: add gpg frrouting.org
-      apt_key:
-        url: "https://frrouting.org"
-        state: present
+    - name: ensure keyrings directory exists
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: download FRR gpg key
+      get_url:
+        url: https://frrouting.org
+        dest: /etc/apt/keyrings/frr.asc
+        mode: '0644'
 
     - name: add frr repo
       apt_repository:
-        repo: 'deb https://frrouting.org {{ ansible_distribution_release }} frr-stable'
+        repo: "deb [signed-by=/etc/apt/keyrings/frr.asc] https://frrouting.org {{ ansible_distribution_release }} frr-stable"
+        filename: frr
         state: present
 
     - name: install FRR packages
