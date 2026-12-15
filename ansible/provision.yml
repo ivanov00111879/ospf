@@ -26,16 +26,27 @@
         state: directory
         mode: '0755'
 
-    - name: download FRR gpg key
-      get_url:
-        url: https://frrouting.org
-        dest: /etc/apt/keyrings/frr.asc
-        mode: '0644'
+    - name: ensure keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
 
-    - name: add frr repo
-      apt_repository:
-        repo: "deb [signed-by=/etc/apt/keyrings/frr.asc] https://frrouting.org {{ ansible_distribution_release }} frr-stable"
-        filename: frr
+    - name: download FRRouting GPG key
+      ansible.builtin.get_url:
+        url: "{{ frr_repo_url }}/keys.asc"
+        dest: /etc/apt/keyrings/frrouting.asc
+        mode: "0644"
+
+    - name: add FRRouting APT repository
+      ansible.builtin.deb822_repository:
+        name: frrouting
+        types: deb
+        uris: "{{ frr_repo_url }}"
+        suites: "{{ ansible_distribution_release }}"
+        components:
+          - frr-stable
+        signed_by: /etc/apt/keyrings/frrouting.asc
         state: present
 
     - name: install FRR packages
