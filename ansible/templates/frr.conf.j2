@@ -42,6 +42,7 @@ router ospf
  network {{ enp0s10_net }} area 0
  neighbor {{ enp0s8_peer }}
  neighbor {{ enp0s9_peer }}
+ default-information originate always
 !
 log file /var/log/frr/frr.log
-default-information originate always
+
